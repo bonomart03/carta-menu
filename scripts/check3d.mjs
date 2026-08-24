@@ -1,0 +1,14 @@
+import puppeteer from "puppeteer";
+const b = await puppeteer.launch({ headless: "new", args: ["--no-sandbox","--enable-unsafe-swiftshader","--use-gl=angle","--use-angle=swiftshader","--ignore-gpu-blocklist","--enable-webgl"] });
+const p = await b.newPage();
+await p.setViewport({ width: 430, height: 920, deviceScaleFactor: 2 });
+await p.goto("http://localhost:3005", { waitUntil: "networkidle2" });
+await new Promise((r) => setTimeout(r, 1200));
+await p.evaluate(() => document.querySelector("main .grid button")?.click());
+await new Promise((r) => setTimeout(r, 1000));
+await p.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent?.trim() === "Ver en 3D"); b?.click(); });
+const ok = await p.waitForFunction(() => document.querySelector("model-viewer")?.loaded === true, { timeout: 20000 }).then(() => true).catch(() => false);
+await new Promise((r) => setTimeout(r, 2000));
+await p.screenshot({ path: "scripts/_next_3d.png" });
+console.log("model-viewer loaded:", ok);
+await b.close();

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f0d0b" />
+  <title>Carta AR — La Cocina de Bono</title>
+  <meta name="description" content="Carta digital con realidad aumentada: mira cada plato en tu mesa antes de pedir." />
+
+  <!-- model-viewer: componente web para 3D + Realidad Aumentada -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+
+  <link rel="stylesheet" href="styles.css?v=9" />
+</head>
+<body>
+  <!-- ===================== CABECERA ===================== -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1 id="rest-nombre">Restaurante</h1>
+        <p id="rest-claim" class="claim"></p>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== FILTROS ===================== -->
+  <nav class="filters" id="filters" aria-label="Categorías"></nav>
+
+  <!-- ===================== GRID DE PLATOS ===================== -->
+  <main class="menu" id="menu"></main>
+
+  <footer class="foot">
+    <p>Toca cualquier plato para verlo en 3D y en tu mesa con la cámara 📷</p>
+    <p style="margin-top:10px"><a href="admin.html" style="color:#6b6157;font-size:12px;text-decoration:none">· Editar carta ·</a></p>
+    <p style="margin-top:6px;color:#4f473f;font-size:11px">versión v9</p>
+  </footer>
+
+  <!-- ===================== MODAL / VISOR AR ===================== -->
+  <div class="sheet-backdrop" id="backdrop" hidden></div>
+
+  <section class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="d-nombre">
+    <button class="sheet-close" id="close" aria-label="Cerrar">✕</button>
+
+    <div class="viewer-wrap">
+      <model-viewer
+        id="viewer"
+        camera-controls
+        touch-action="pan-y"
+        shadow-intensity="1.1"
+        shadow-softness="0.9"
+        exposure="1"
+        tone-mapping="commerce"
+        auto-rotate
+        auto-rotate-delay="600"
+        rotation-per-second="24deg"
+        interpolation-decay="180"
+        interaction-prompt="none"
+        ar
+        ar-modes="webxr scene-viewer quick-look"
+        ar-placement="floor"
+        ar-scale="fixed"
+        alt="Modelo 3D del plato">
+
+        <!-- Capa SVG para las líneas de cota -->
+        <svg id="dim-lines" class="dim-lines" xmlns="http://www.w3.org/2000/svg">
+          <line class="dim-line" id="line-w"></line>
+          <line class="dim-line" id="line-h"></line>
+          <line class="dim-line" id="line-d"></line>
+        </svg>
+
+        <!-- Hotspots de dimensiones (posicionados sobre el modelo) -->
+        <button slot="hotspot-w" class="dim-hotspot" id="hs-w" data-visibility-attribute="visible"></button>
+        <button slot="hotspot-h" class="dim-hotspot" id="hs-h" data-visibility-attribute="visible"></button>
+        <button slot="hotspot-d" class="dim-hotspot" id="hs-d" data-visibility-attribute="visible"></button>
+
+        <div class="viewer-loading" slot="progress-bar">
+          <div class="spinner"></div>
+        </div>
+      </model-viewer>
+
+      <!-- Foto real del plato: capa por defecto, encima del visor 3D -->
+      <img id="hero" class="hero-photo" alt="" />
+
+      <!-- Pestañas: Foto (por defecto) / 3D -->
+      <div class="media-tabs">
+        <button id="tab-foto" class="media-tab active">📷 Foto</button>
+        <button id="tab-3d" class="media-tab">🧊 Ver en 3D</button>
+      </div>
+
+      <!-- Botón AR SIEMPRE visible (fuera del slot para poder mostrar avisos) -->
+      <button class="ar-btn" id="ar-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+        Ver en mi mesa
+      </button>
+
+      <button class="dims-toggle" id="dims-toggle" aria-pressed="true">
+        📐 Dimensiones
+      </button>
+    </div>
+
+    <div class="sheet-info">
+      <div class="sheet-head">
+        <h2 id="d-nombre"></h2>
+        <span class="price" id="d-precio"></span>
+      </div>
+      <div class="chips" id="d-tags"></div>
+      <p class="desc" id="d-desc"></p>
+
+      <div class="specs">
+        <div class="spec"><span id="d-w">–</span><small>Ancho</small></div>
+        <div class="spec"><span id="d-h">–</span><small>Alto</small></div>
+        <div class="spec"><span id="d-d">–</span><small>Fondo</small></div>
+        <div class="spec"><span id="d-kcal">–</span><small>kcal</small></div>
+      </div>
+
+      <p class="hint">💡 En el móvil, pulsa <b>“Ver en mi mesa”</b> para abrir la cámara y colocar el plato en tamaño real sobre tu mesa.</p>
+      <p class="ar-note" id="ar-note" hidden></p>
+    </div>
+  </section>
+
+  <script src="data.js?v=9"></script>
+  <script src="app.js?v=9"></script>
+</body>
+</html>

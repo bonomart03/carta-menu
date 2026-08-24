@@ -1,0 +1,10 @@
+import puppeteer from "puppeteer";
+const b = await puppeteer.launch({ headless:"new", args:["--no-sandbox"] });
+const p = await b.newPage();
+await p.setViewport({ width:820, height:1200, deviceScaleFactor:1.5 });
+const errs=[]; p.on("pageerror",e=>errs.push(e.message.slice(0,140)));
+await p.goto("http://localhost:3006/admin",{waitUntil:"networkidle2",timeout:60000});
+await new Promise(r=>setTimeout(r,1200));
+await p.screenshot({ path:"scripts/_next_admin.png" });
+console.log("errores:", errs.length?errs.join("\n"):"(ninguno)");
+await b.close();

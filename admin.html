@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Panel de la Carta — Editar</title>
+  <style>
+    :root{--bg:#0f0d0b;--card:#1e1a16;--soft:#1a1613;--line:#2c2621;--text:#f4efe9;--muted:#a89e93;--accent:#e8873a;--accent2:#ffcf6b;}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,Arial,sans-serif}
+    header{position:sticky;top:0;z-index:5;background:rgba(15,13,11,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+    header h1{font-size:18px;margin:0}
+    .wrap{max-width:900px;margin:0 auto;padding:20px}
+    .bar{display:flex;flex-wrap:wrap;gap:10px}
+    button{font-family:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--text);padding:10px 14px;font-size:14px}
+    button.primary{background:var(--accent);color:#1a1006;border-color:var(--accent);font-weight:700}
+    button.ghost{background:transparent}
+    button.danger{color:#ff9b9b;border-color:#5a2c2c}
+    .note{background:rgba(232,135,58,.1);border:1px solid rgba(232,135,58,.25);color:var(--accent2);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;margin:16px 0}
+    .rest{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+    .dish{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+    .dish-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+    .thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--soft);flex:0 0 auto}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    label{display:block;font-size:12px;color:var(--muted);margin:0 0 4px}
+    input,textarea,select{width:100%;background:var(--soft);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:9px 10px;font-size:14px;font-family:inherit}
+    textarea{min-height:60px;resize:vertical}
+    .full{grid-column:1/-1}
+    .row-actions{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+    .dims{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    a.link{color:var(--accent2)}
+    @media(max-width:560px){.rest,.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🍽️ Panel de la Carta</h1>
+    <div class="bar">
+      <button class="ghost" onclick="location.href='index.html'">← Ver carta</button>
+      <button class="primary" id="save">💾 Guardar cambios</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="note">
+      Los cambios se guardan <b>en este dispositivo</b> y se ven al instante en la carta.
+      Para que los vea <b>todo el mundo</b> (en la web publicada), pulsa
+      <b>“Exportar data.js”</b>, reemplaza el archivo <code>data.js</code> del proyecto
+      y vuelve a desplegar (<code>vercel deploy --prod --yes</code>).
+    </div>
+
+    <h3>Datos del restaurante</h3>
+    <div class="rest">
+      <div><label>Nombre</label><input id="r-nombre" /></div>
+      <div><label>Lema / claim</label><input id="r-claim" /></div>
+    </div>
+
+    <div class="bar" style="margin:8px 0 18px">
+      <button class="primary" id="add">＋ Añadir plato</button>
+      <button id="export">⬇️ Exportar data.js</button>
+      <button class="ghost" id="import">⬆️ Importar</button>
+      <button class="danger ghost" id="reset">↺ Restaurar original</button>
+      <input type="file" id="import-file" accept=".js,.json,application/json" hidden />
+    </div>
+
+    <h3>Platos (<span id="count">0</span>)</h3>
+    <div id="list"></div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    // Copia de trabajo: desde localStorage o desde data.js
+    let rest, dishes;
+    function loadWorking() {
+      const raw = localStorage.getItem("carta_data");
+      if (raw) {
+        const d = JSON.parse(raw);
+        rest = d.restaurante || { ...RESTAURANTE };
+        dishes = d.dishes || JSON.parse(JSON.stringify(DISHES));
+      } else {
+        rest = { ...RESTAURANTE };
+        dishes = JSON.parse(JSON.stringify(DISHES));
+      }
+    }
+    loadWorking();
+
+    // Modelos disponibles (los que ya vienen en el proyecto)
+    const MODELOS = [...new Set(JSON.parse(JSON.stringify(DISHES)).map((d) => d.model))];
+
+    const listEl = document.getElementById("list");
+    const rNombre = document.getElementById("r-nombre");
+    const rClaim = document.getElementById("r-claim");
+
+    function render() {
+      rNombre.value = rest.nombre || "";
+      rClaim.value = rest.claim || "";
+      document.getElementById("count").textContent = dishes.length;
+      listEl.innerHTML = "";
+      dishes.forEach((d, i) => listEl.appendChild(dishCard(d, i)));
+    }
+
+    function field(label, value, oninput, opts = {}) {
+      const w = document.createElement("div");
+      if (opts.full) w.className = "full";
+      const l = document.createElement("label");
+      l.textContent = label;
+      const el = document.createElement(opts.textarea ? "textarea" : "input");
+      if (opts.type) el.type = opts.type;
+      el.value = value ?? "";
+      el.addEventListener("input", () => oninput(el.value));
+      w.append(l, el);
+      return w;
+    }
+
+    function dishCard(d, i) {
+      const card = document.createElement("div");
+      card.className = "dish";
+
+      const head = document.createElement("div");
+      head.className = "dish-head";
+      const img = document.createElement("img");
+      img.className = "thumb";
+      img.src = d.foto || "";
+      img.onerror = () => (img.style.opacity = 0.2);
+      const title = document.createElement("strong");
+      title.textContent = d.nombre || "(sin nombre)";
+      head.append(img, title);
+
+      const grid = document.createElement("div");
+      grid.className = "grid";
+      grid.append(
+        field("Nombre", d.nombre, (v) => { d.nombre = v; title.textContent = v || "(sin nombre)"; }),
+        field("Categoría", d.categoria, (v) => (d.categoria = v)),
+        field("Precio (€)", d.precio, (v) => (d.precio = parseFloat(v) || 0), { type: "number" }),
+        field("kcal", d.kcal, (v) => (d.kcal = parseInt(v) || 0), { type: "number" }),
+        field("Descripción", d.descripcion, (v) => (d.descripcion = v), { textarea: true, full: true }),
+        field("Etiquetas (separadas por coma)", (d.tags || []).join(", "),
+          (v) => (d.tags = v.split(",").map((s) => s.trim()).filter(Boolean)), { full: true })
+      );
+
+      // Dimensiones
+      const dimsWrap = document.createElement("div");
+      dimsWrap.className = "full";
+      const dl = document.createElement("label");
+      dl.textContent = "Dimensiones reales (cm): ancho · alto · fondo";
+      const dims = document.createElement("div");
+      dims.className = "dims";
+      d.dims = d.dims || { ancho: 0, alto: 0, fondo: 0 };
+      ["ancho", "alto", "fondo"].forEach((k) => {
+        const inp = document.createElement("input");
+        inp.type = "number"; inp.value = d.dims[k] ?? 0;
+        inp.addEventListener("input", () => (d.dims[k] = parseFloat(inp.value) || 0));
+        dims.append(inp);
+      });
+      dimsWrap.append(dl, dims);
+      grid.append(dimsWrap);
+
+      // Foto (subir o URL)
+      const fotoWrap = document.createElement("div");
+      fotoWrap.className = "full";
+      const fl = document.createElement("label");
+      fl.textContent = "Foto (subir imagen o pegar URL)";
+      const fUrl = document.createElement("input");
+      fUrl.value = d.foto || "";
+      fUrl.placeholder = "fotos/... o https://...";
+      fUrl.addEventListener("input", () => { d.foto = fUrl.value; img.src = d.foto; });
+      const fFile = document.createElement("input");
+      fFile.type = "file"; fFile.accept = "image/*";
+      fFile.style.marginTop = "6px";
+      fFile.addEventListener("change", () => {
+        const file = fFile.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => { d.foto = r.result; fUrl.value = "(imagen subida)"; img.src = r.result; };
+        r.readAsDataURL(file);
+      });
+      fotoWrap.append(fl, fUrl, fFile);
+      grid.append(fotoWrap);
+
+      // Modelo 3D (elegir existente o subir .glb)
+      const modWrap = document.createElement("div");
+      modWrap.className = "full";
+      const ml = document.createElement("label");
+      ml.textContent = "Modelo 3D (.glb)";
+      const sel = document.createElement("select");
+      MODELOS.forEach((m) => {
+        const o = document.createElement("option"); o.value = m; o.textContent = m; sel.append(o);
+      });
+      if (d.model && !MODELOS.includes(d.model)) {
+        const o = document.createElement("option"); o.value = d.model; o.textContent = d.model + " (actual)"; sel.append(o);
+      }
+      sel.value = d.model || MODELOS[0];
+      sel.addEventListener("change", () => (d.model = sel.value));
+      const mFile = document.createElement("input");
+      mFile.type = "file"; mFile.accept = ".glb,model/gltf-binary";
+      mFile.style.marginTop = "6px";
+      mFile.addEventListener("change", () => {
+        const file = mFile.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          d.model = r.result; // data URL del glb
+          const o = document.createElement("option");
+          o.value = r.result; o.textContent = file.name + " (subido)";
+          sel.append(o); sel.value = r.result;
+        };
+        r.readAsDataURL(file);
+      });
+      modWrap.append(ml, sel, mFile);
+      grid.append(modWrap);
+
+      const actions = document.createElement("div");
+      actions.className = "row-actions";
+      const up = document.createElement("button");
+      up.className = "ghost"; up.textContent = "↑ subir";
+      up.onclick = () => { if (i > 0) { [dishes[i-1], dishes[i]] = [dishes[i], dishes[i-1]]; render(); } };
+      const del = document.createElement("button");
+      del.className = "danger"; del.textContent = "🗑 Eliminar";
+      del.onclick = () => { if (confirm("¿Eliminar “" + (d.nombre||"") + "”?")) { dishes.splice(i,1); render(); } };
+      const wrap2 = document.createElement("div"); wrap2.append(up);
+      actions.append(wrap2, del);
+
+      card.append(head, grid, actions);
+      return card;
+    }
+
+    // Cabecera restaurante
+    rNombre.addEventListener("input", () => (rest.nombre = rNombre.value));
+    rClaim.addEventListener("input", () => (rest.claim = rClaim.value));
+
+    document.getElementById("add").onclick = () => {
+      dishes.unshift({
+        id: "nuevo-" + Date.now(),
+        nombre: "Nuevo plato",
+        categoria: "Principales",
+        precio: 0, kcal: 0, tags: [],
+        descripcion: "",
+        foto: "", model: MODELOS[0],
+        dims: { ancho: 10, alto: 5, fondo: 10 },
+      });
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    document.getElementById("save").onclick = () => {
+      try {
+        localStorage.setItem("carta_data", JSON.stringify({ restaurante: rest, dishes }));
+        alert("✅ Guardado. Abre la carta para ver los cambios en este dispositivo.");
+      } catch (e) {
+        alert("No se pudo guardar (¿imágenes/modelos muy grandes?). Usa 'Exportar data.js'.\n\n" + e.message);
+      }
+    };
+
+    document.getElementById("export").onclick = () => {
+      const js =
+        "// Generado desde admin.html\n\n" +
+        "const RESTAURANTE = " + JSON.stringify(rest, null, 2) + ";\n\n" +
+        "const DISHES = " + JSON.stringify(dishes, null, 2) + ";\n";
+      const blob = new Blob([js], { type: "text/javascript" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "data.js";
+      a.click();
+    };
+
+    document.getElementById("import").onclick = () => document.getElementById("import-file").click();
+    document.getElementById("import-file").addEventListener("change", (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          // Acepta JSON {restaurante,dishes} o un data.js con const DISHES=[...]
+          let text = r.result;
+          let parsedDishes, parsedRest;
+          const jsonTry = (() => { try { return JSON.parse(text); } catch { return null; } })();
+          if (jsonTry && (jsonTry.dishes || Array.isArray(jsonTry))) {
+            parsedDishes = jsonTry.dishes || jsonTry;
+            parsedRest = jsonTry.restaurante;
+          } else {
+            const mD = text.match(/const\s+DISHES\s*=\s*(\[[\s\S]*?\]);/);
+            const mR = text.match(/const\s+RESTAURANTE\s*=\s*(\{[\s\S]*?\});/);
+            if (mD) parsedDishes = eval("(" + mD[1] + ")");
+            if (mR) parsedRest = eval("(" + mR[1] + ")");
+          }
+          if (parsedDishes) dishes = parsedDishes;
+          if (parsedRest) rest = parsedRest;
+          render();
+          alert("Importado. Recuerda pulsar 'Guardar cambios'.");
+        } catch (err) { alert("No se pudo importar: " + err.message); }
+      };
+      r.readAsText(file);
+    });
+
+    document.getElementById("reset").onclick = () => {
+      if (!confirm("Esto descarta tus cambios locales y vuelve a la carta original. ¿Seguir?")) return;
+      localStorage.removeItem("carta_data");
+      loadWorking();
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>

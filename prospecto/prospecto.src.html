@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>Carta AR — Prospecto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* ===== Paleta BRASA (la misma de la carta) ===== */
+  :root {
+    --bg:        #1a0f0a;
+    --card:      #2a1710;
+    --border:    #482716;
+    --fg:        #f7e9d8;
+    --muted:     #c3a389;
+    --primary:   #e5432e;
+    --gold:      #f7a13a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  @page { size: A4; margin: 0; }
+
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  body {
+    font-family: Inter, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 10.2pt;
+    line-height: 1.5;
+  }
+
+  .page {
+    position: relative;
+    width: 210mm;
+    height: 297mm;
+    /* El pie va absoluto abajo: reservamos su espacio con el padding inferior. */
+    padding: 13mm 16mm 16mm;
+    overflow: hidden;
+    background: var(--bg);
+    background-image:
+      radial-gradient(120% 46% at 50% -10%, rgba(229,67,46,.26), transparent 62%),
+      radial-gradient(100% 46% at 50% 112%, rgba(247,161,58,.13), transparent 62%);
+    display: flex;
+    flex-direction: column;
+  }
+  .page + .page { page-break-before: always; }
+
+  h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 600; line-height: 1.1; }
+
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: .2em;
+    font-size: 7.6pt;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  h1 { font-size: 27pt; letter-spacing: -.01em; margin-top: 4mm; }
+  h1 em { font-style: normal; color: var(--gold); }
+
+  .lead {
+    margin-top: 3mm;
+    font-size: 10.6pt;
+    line-height: 1.5;
+    color: var(--muted);
+    max-width: 150mm;
+  }
+  .lead b { color: var(--fg); font-weight: 600; }
+
+  .hero {
+    margin-top: 5mm;
+    width: 100%;
+    border-radius: 5mm;
+    border: 1px solid var(--border);
+    display: block;
+  }
+
+  /* --- Secciones --- */
+  .sec { margin-top: 6.5mm; }
+  .sec-title {
+    font-family: Inter, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: .16em;
+    font-size: 7.8pt;
+    font-weight: 700;
+    color: var(--gold);
+    padding-bottom: 2.5mm;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 5mm;
+  }
+
+  /* --- Pasos --- */
+  .pasos { display: flex; gap: 5mm; }
+  .paso { flex: 1; }
+  .paso .n {
+    font-family: Fraunces, serif;
+    font-size: 20pt;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1;
+  }
+  .paso h3 { font-size: 11.4pt; margin-top: 1.6mm; }
+  .paso p { margin-top: 1.2mm; color: var(--muted); font-size: 9pt; line-height: 1.42; }
+
+  /* --- Beneficios --- */
+  .bens { display: grid; grid-template-columns: 1fr 1fr; gap: 3.2mm; }
+  .ben {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 3.5mm;
+    padding: 3.8mm 4.4mm;
+  }
+  .ben h3 { font-size: 10.8pt; }
+  .ben p { margin-top: 1.4mm; color: var(--muted); font-size: 9pt; line-height: 1.42; }
+
+  /* --- Capturas --- */
+  .shots { display: flex; gap: 5mm; }
+  .shot { flex: 1; }
+  .shot img {
+    width: 100%;
+    /* Las capturas son de móvil (muy verticales): recortamos por arriba
+       para que las dos entren en la página sin desbordar. */
+    height: 74mm;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 4mm;
+    border: 1px solid var(--border);
+    display: block;
+  }
+  .shot figcaption {
+    margin-top: 2.5mm;
+    text-align: center;
+    font-size: 8.6pt;
+    color: var(--muted);
+  }
+
+  /* --- Listas --- */
+  .nope { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm 6mm; }
+  .nope li { list-style: none; font-size: 9.8pt; padding-left: 7mm; position: relative; }
+  .nope li::before {
+    content: "✕";
+    position: absolute; left: 0; top: 0;
+    color: var(--primary);
+    font-weight: 700;
+  }
+  .nope li b { color: var(--fg); font-weight: 600; }
+  .nope li span { color: var(--muted); }
+
+  /* --- Prueba --- */
+  .prueba {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4.5mm;
+    padding: 5mm;
+  }
+  .prueba-cols { display: flex; gap: 7mm; }
+  .prueba-col { flex: 1; }
+  .prueba-col h4 {
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 2.5mm;
+  }
+  .prueba-col li {
+    list-style: none;
+    font-size: 9.2pt;
+    line-height: 1.42;
+    padding-left: 5.5mm;
+    position: relative;
+    margin-bottom: 1.4mm;
+    color: var(--muted);
+  }
+  .prueba-col li::before {
+    content: "";
+    position: absolute; left: 0; top: 1.7mm;
+    width: 2mm; height: 2mm;
+    border-radius: 50%;
+    background: var(--primary);
+  }
+
+  .precio {
+    margin-top: 4mm;
+    padding-top: 3.6mm;
+    border-top: 1px solid var(--border);
+    font-size: 10pt;
+    line-height: 1.45;
+  }
+  .precio b { color: var(--gold); }
+
+  .nota {
+    margin-top: 3.5mm;
+    font-size: 8.2pt;
+    line-height: 1.42;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* --- Cierre --- */
+  .cierre {
+    margin-top: auto;
+    padding-top: 5mm;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 6mm;
+  }
+  .cierre .qr {
+    width: 25mm; height: 25mm;
+    border-radius: 3mm;
+    background: #fff;
+    padding: 2mm;
+    flex-shrink: 0;
+  }
+  .cierre .txt { flex: 1; }
+  .cierre h3 { font-size: 14pt; }
+  .cierre p { font-size: 9.6pt; color: var(--muted); margin-top: 1.5mm; }
+  .cierre .url {
+    display: inline-block;
+    margin-top: 3mm;
+    font-weight: 700;
+    font-size: 10.4pt;
+    color: var(--primary);
+  }
+  .firma { text-align: right; font-size: 9.4pt; line-height: 1.5; }
+  .firma b { display: block; font-size: 11pt; font-family: Fraunces, serif; }
+  .firma span { color: var(--muted); }
+
+  .pie {
+    position: absolute;
+    bottom: 8mm; left: 16mm; right: 16mm;
+    display: flex; justify-content: space-between;
+    font-size: 7.4pt;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: rgba(195,163,137,.5);
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ PÁGINA 1 ══════════════ -->
+<section class="page">
+  <p class="eyebrow">Carta digital · Realidad aumentada</p>
+  <h1>El plato sobre la mesa,<br /><em>antes</em> de que lo pidan.</h1>
+  <p class="lead">
+    Tu cliente escanea el QR de la mesa, elige un plato y apunta con la cámara.
+    El plato aparece <b>sobre el mantel, a tamaño real</b>. Sin bajar ninguna app.
+  </p>
+
+  <img class="hero" src="{{IMG_HERO}}" alt="La carta en dos móviles" />
+
+  <div class="sec">
+    <p class="sec-title">Cómo funciona · tres pasos, ninguno es tuyo</p>
+    <div class="pasos">
+      <div class="paso">
+        <div class="n">01</div>
+        <h3>Escanea el QR</h3>
+        <p>El que está sobre la mesa. Se abre la carta en su navegador. No hay nada que instalar.</p>
+      </div>
+      <div class="paso">
+        <div class="n">02</div>
+        <h3>Elige el plato</h3>
+        <p>Ve la foto real, la descripción, el precio y las medidas exactas de la porción.</p>
+      </div>
+      <div class="paso">
+        <div class="n">03</div>
+        <h3>Apunta a la mesa</h3>
+        <p>Toca «Ver en mi mesa» y el plato aparece sobre el mantel, del tamaño que le va a llegar.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <p class="sec-title">Por qué le sirve a tu local</p>
+    <div class="bens">
+      <div class="ben">
+        <h3>La pregunta que más contesta tu salón</h3>
+        <p>«¿De qué tamaño viene?», «¿alcanza para dos?». Se contesta sola, sin que nadie tenga que ir hasta la mesa.</p>
+      </div>
+      <div class="ben">
+        <h3>Lo que no se entiende, no se pide</h3>
+        <p>Los platos de autor o con nombre poco claro dejan de ser invisibles en cuanto el cliente los ve.</p>
+      </div>
+      <div class="ben">
+        <h3>Los precios los cambiás vos</h3>
+        <p>Desde tu panel: tocás el precio, guardás y ya está cambiado en todas las mesas. Nunca más reimprimir cartas.</p>
+      </div>
+      <div class="ben">
+        <h3>Se lo muestran al de enfrente</h3>
+        <p>Es lo primero que el cliente le pasa a quien tiene sentado al lado. Y muchos lo filman.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pie"><span>Carta AR</span><span>Página 1 de 2</span></div>
+</section>
+
+<!-- ══════════════ PÁGINA 2 ══════════════ -->
+<section class="page">
+  <div class="shots">
+    <figure class="shot">
+      <img src="{{IMG_MENU}}" alt="La carta en el móvil" />
+      <figcaption>Así ve la carta</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="{{IMG_SHEET}}" alt="Ficha de un plato" />
+      <figcaption>Así ve el plato, con sus medidas</figcaption>
+    </figure>
+  </div>
+
+  <div class="sec">
+    <p class="sec-title">Lo que no hace falta</p>
+    <ul class="nope">
+      <li><b>Bajar una app.</b> <span>Se abre en el navegador del cliente.</span></li>
+      <li><b>Cambiar tu sistema</b> <span>de pedidos, caja ni delivery.</span></li>
+      <li><b>Comprar ningún equipo.</b> <span>Solo el QR impreso.</span></li>
+      <li><b>Firmar nada.</b> <span>La prueba se corta cuando quieras.</span></li>
+    </ul>
+  </div>
+
+  <div class="sec">
+    <p class="sec-title">La prueba · una semana, tres platos</p>
+    <div class="prueba">
+      <div class="prueba-cols">
+        <div class="prueba-col">
+          <h4>Lo que pongo yo</h4>
+          <ul>
+            <li>La sesión de fotos de los tres platos</li>
+            <li>El escaneo en 3D de cada uno</li>
+            <li>La carta publicada con el nombre y los colores de tu local</li>
+            <li>Los QR impresos para dos mesas</li>
+          </ul>
+        </div>
+        <div class="prueba-col">
+          <h4>Lo que necesito de vos</h4>
+          <ul>
+            <li>Elegir tres platos: los que más te cueste explicar</li>
+            <li>Un rato de cocina para fotografiarlos y escanearlos</li>
+            <li>Dos mesas durante una semana</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="precio">
+        <b>La prueba no te cuesta nada.</b> Si a tus clientes no les dice nada, sacamos
+        el QR y no pasó nada. Si funciona, ahí nos sentamos a hablar de número.
+      </p>
+    </div>
+
+    <p class="nota">
+      Para ser transparente: hoy la cámara abre en teléfonos Android. En iPhone el cliente
+      ve el plato en 3D y lo puede girar, pero todavía no salta a la cámara. Es lo próximo
+      que estoy resolviendo.
+    </p>
+  </div>
+
+  <div class="cierre">
+    <img class="qr" src="{{IMG_QR}}" alt="QR de la demo" />
+    <div class="txt">
+      <h3>Probála vos ahora</h3>
+      <p>Escaneá el QR con la cámara del teléfono. Abrila en Chrome, en Android,
+         entrá en cualquier plato y tocá «Ver en mi mesa».</p>
+      <span class="url">carta-ar-next.vercel.app</span>
+    </div>
+    <div class="firma">
+      <b>Bono Martínez</b>
+      <span>bono.martinez03@gmail.com</span>
+    </div>
+  </div>
+
+  <div class="pie"><span>Carta AR</span><span>Página 2 de 2</span></div>
+</section>
+
+</body>
+</html>

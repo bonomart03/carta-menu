@@ -1,0 +1,10 @@
+import puppeteer from "puppeteer";
+const b = await puppeteer.launch({ headless:"new", args:["--no-sandbox"] });
+const p = await b.newPage();
+await p.setViewport({ width:430, height:1000, deviceScaleFactor:2 });
+await p.goto("http://localhost:3011/",{waitUntil:"networkidle2",timeout:60000});
+await new Promise(r=>setTimeout(r,1500));
+await p.screenshot({ path:"scripts/_ars_menu.png" });
+const precios = await p.$$eval("main .grid span", els => els.map(e=>e.textContent).filter(t=>t&&t.includes("AR$")));
+console.log("precios visibles:", precios.join(" | "));
+await b.close();

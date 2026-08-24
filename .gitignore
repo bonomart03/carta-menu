@@ -1,0 +1,20 @@
+# Dependencias
+node_modules/
+.vercel/
+.vercelignore
+*.log
+
+# Secretos
+.env*
+
+# La versión Next vive en su propio repositorio (carta-menu-ar)
+next-app/
+
+# Fuentes intermedias del pipeline 3D: pesan 100 MB y no las usa la app.
+# Lo que se publica en la carta es modelos_2k/, generado a partir de acá.
+modelos_raw/
+fotos_raw/
+_cand3/
+
+# Capturas de desarrollo
+scripts/_*.png

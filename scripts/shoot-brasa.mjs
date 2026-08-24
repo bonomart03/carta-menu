@@ -1,0 +1,11 @@
+import puppeteer from "puppeteer";
+const b = await puppeteer.launch({ headless:"new", args:["--no-sandbox"] });
+const p = await b.newPage();
+await p.setViewport({ width:430, height:1150, deviceScaleFactor:2 });
+await p.goto("http://localhost:3010/",{waitUntil:"networkidle2",timeout:60000});
+await new Promise(r=>setTimeout(r,1600));
+await p.screenshot({ path:"scripts/_brasa_menu.png" });
+await p.evaluate(()=>document.querySelector("main .grid button")?.click());
+await new Promise(r=>setTimeout(r,1200));
+await p.screenshot({ path:"scripts/_brasa_sheet.png" });
+await b.close(); console.log("ok");

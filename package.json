@@ -1,0 +1,23 @@
+{
+  "name": "carta-menu",
+  "version": "1.0.0",
+  "description": "Carta digital para restaurantes. El cliente **elige un plato**, lo ve en **3D**, y con un botón abre la **cámara del móvil** para colocar el plato en **tamaño real sobre su mesa**, con sus **dimensiones**.",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@gltf-transform/core": "^4.4.2",
+    "@gltf-transform/extensions": "^4.4.2",
+    "@gltf-transform/functions": "^4.4.2",
+    "puppeteer": "^25.4.0",
+    "sharp": "^0.35.3"
+  },
+  "devDependencies": {
+    "draco3d": "^1.5.7"
+  }
+}
